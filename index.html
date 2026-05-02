@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE | Hospitality Photography</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            800: '#292524',
+                            900: '#1c1917',
+                        },
+                        warm: {
+                            50: '#fbf8f3',
+                            100: '#f5efe6',
+                            200: '#ebe0d0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fafaf9; }
+        ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .image-reveal {
+            clip-path: inset(0 100% 0 0);
+            transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .image-reveal.active {
+            clip-path: inset(0 0 0 0);
+        }
+
+        .gallery-item { break-inside: avoid; margin-bottom: 1.5rem; }
+        .gallery-overlay {
+            background: linear-gradient(to top, rgba(28,25,23,0.7) 0%, transparent 60%);
+        }
+
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot { width: 5px; height: 5px; background-color: #1c1917; }
+        .cursor-outline {
+            width: 30px; height: 30px;
+            border: 1px solid rgba(28,25,23,0.3);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        ::selection { background: #1c1917; color: #fafaf9; }
+
+        .nav-blur {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 font-sans antialiased selection:bg-stone-900 selection:text-stone-50">
+
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-500 py-6">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 flex justify-between items-center">
+            <a href="#" class="font-serif text-2xl md:text-3xl font-light tracking-wide text-stone-900">LUMIÈRE</a>
+            <div class="hidden md:flex items-center space-x-12">
+                <a href="#work" class="text-sm tracking-widest uppercase hover:text-stone-500 transition-colors">Work</a>
+                <a href="#about" class="text-sm tracking-widest uppercase hover:text-stone-500 transition-colors">About</a>
+                <a href="#services" class="text-sm tracking-widest uppercase hover:text-stone-500 transition-colors">Services</a>
+                <a href="#contact" class="text-sm tracking-widest uppercase border border-stone-900 px-6 py-2 hover:bg-stone-900 hover:text-stone-50 transition-all">Inquire</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden p-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-stone-50 z-40 transform translate-x-full transition-transform duration-500 md:hidden flex flex-col items-center justify-center space-y-8">
+        <button id="close-menu" class="absolute top-6 right-6 p-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <a href="#work" class="font-serif text-3xl mobile-link">Work</a>
+        <a href="#about" class="font-serif text-3xl mobile-link">About</a>
+        <a href="#services" class="font-serif text-3xl mobile-link">Services</a>
+        <a href="#contact" class="font-serif text-3xl mobile-link">Contact</a>
+    </div>
+
+    <section class="relative h-screen w-full overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://kimi-web-img.moonshot.cn/img/shawntalbot.com/d77c5008c39535d6617adee4504a56075d70f036.jpg" 
+                 alt="Luxury hotel interior" class="w-full h-full object-cover scale-110" id="hero-img">
+            <div class="absolute inset-0 bg-stone-900/30"></div>
+        </div>
+        <div class="relative z-10 h-full flex flex-col justify-end pb-24 md:pb-32 px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="reveal">
+                <p class="text-stone-200 text-sm tracking-[0.3em] uppercase mb-4 font-light">Hospitality & Interior Photography</p>
+                <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl text-stone-50 font-light leading-[0.9] max-w-4xl">
+                    Capturing the<br><em class="italic">soul</em> of spaces
+                </h1>
+            </div>
+            <div class="absolute bottom-8 left-6 lg:left-8 reveal delay-300">
+                <div class="flex items-center space-x-4 text-stone-300 text-xs tracking-widest">
+                    <span>SCROLL TO EXPLORE</span>
+                    <div class="w-12 h-px bg-stone-300"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 md:py-32 bg-stone-50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid md:grid-cols-12 gap-12 items-center">
+                <div class="md:col-span-5 reveal">
+                    <div class="relative overflow-hidden">
+                        <img src="https://kimi-web-img.moonshot.cn/img/mir-s3-cdn-cf.behance.net/9043291cd2a6fcd573c9049e02e1983e3bf46829.jpg" 
+                             alt="Cafe interior" class="w-full h-[600px] object-cover image-reveal">
+                    </div>
+                </div>
+                <div class="md:col-span-6 md:col-start-7 reveal">
+                    <p class="text-sm tracking-[0.2em] uppercase text-stone-500 mb-6">About the Studio</p>
+                    <h2 class="font-serif text-4xl md:text-5xl font-light leading-tight mb-8 text-stone-900">Where light meets<br>luxury</h2>
+                    <p class="text-stone-600 leading-relaxed mb-6 font-light text-lg">
+                        We specialize in translating the intangible atmosphere of hospitality spaces into compelling visual narratives. From boutique hotels to seaside resorts, every frame is composed to evoke emotion and desire.
+                    </p>
+                    <p class="text-stone-600 leading-relaxed font-light text-lg mb-8">
+                        Our approach blends architectural precision with editorial sensibility—creating images that don't just document spaces, but elevate them.
+                    </p>
+                    <a href="#contact" class="inline-flex items-center text-sm tracking-widest uppercase border-b border-stone-900 pb-1 hover:text-stone-600 hover:border-stone-600 transition-all">
+                        Start a Project
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="work" class="py-24 md:py-32 bg-warm-50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 reveal">
+                <div>
+                    <p class="text-sm tracking-[0.2em] uppercase text-stone-500 mb-4">Selected Works</p>
+                    <h2 class="font-serif text-4xl md:text-5xl font-light text-stone-900">Portfolio</h2>
+                </div>
+                <div class="flex flex-wrap gap-4 mt-8 md:mt-0" id="filter-buttons">
+                    <button class="filter-btn active text-sm tracking-widest uppercase px-4 py-2 border border-stone-900 bg-stone-900 text-stone-50 transition-all" data-filter="all">All</button>
+                    <button class="filter-btn text-sm tracking-widest uppercase px-4 py-2 border border-stone-200 hover:border-stone-900 transition-all" data-filter="hotels">Hotels</button>
+                    <button class="filter-btn text-sm tracking-widest uppercase px-4 py-2 border border-stone-200 hover:border-stone-900 transition-all" data-filter="cafes">Cafés</button>
+                    <button class="filter-btn text-sm tracking-widest uppercase px-4 py-2 border border-stone-200 hover:border-stone-900 transition-all" data-filter="resorts">Resorts</button>
+                </div>
+            </div>
+
+            <div class="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6" id="gallery-grid">
+                <div class="gallery-item reveal" data-category="hotels">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[4/5] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/shawntalbot.com/7a97f6d32d687bc01d769478b67db51ed5e8c56a.jpg" 
+                                 alt="Hotel lobby" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">New York</p>
+                            <h3 class="font-serif text-2xl text-stone-50">The Mandarin Oriental</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item reveal" data-category="resorts">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[3/4] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/www.impressionsphotography.org/8d6484f1509f6d2d2dccd67ece30c7668c93667a.jpg" 
+                                 alt="Resort pool" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">Sri Lanka</p>
+                            <h3 class="font-serif text-2xl text-stone-50">Haritha Villas</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item reveal" data-category="cafes">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[4/5] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/images-pw.pixieset.com/07637f74d0422b691402c213b55b1d6c7ed1ad53.jpg" 
+                                 alt="Cafe" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">London</p>
+                            <h3 class="font-serif text-2xl text-stone-50">Brown House Café</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item reveal" data-category="hotels">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[3/4] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/www.shutterstock.com/41daf807dbb0c5e47ea20663e0f2cd70d69d1d0c.jpg" 
+                                 alt="Hotel bedroom" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">Bali</p>
+                            <h3 class="font-serif text-2xl text-stone-50">Jungle Retreat</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item reveal" data-category="resorts">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[4/5] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/images.squarespace-cdn.com/0b0ead06d17fac5888474f3ee1558b90ff356ccb.jpeg" 
+                                 alt="Beach resort" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">Miami</p>
+                            <h3 class="font-serif text-2xl text-stone-50">Oceanfront Resort</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item reveal" data-category="cafes">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[3/4] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/mir-s3-cdn-cf.behance.net/3db14808b56e7282876767ebe79a9be413b2194a.jpg" 
+                                 alt="Restaurant" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">Hong Kong</p>
+                            <h3 class="font-serif text-2xl text-stone-50">Mango Tree</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item reveal" data-category="hotels">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[4/5] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/mir-s3-cdn-cf.behance.net/9043291cd2a6fcd573c9049e02e1983e3bf46829.jpg" 
+                                 alt="Hotel lounge" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">Tokyo</p>
+                            <h3 class="font-serif text-2xl text-stone-50">The Aman</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item reveal" data-category="cafes">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[3/4] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/image.isu.pub/a2d0f5016fdf875e98d81aa5a96753e440684f52.jpg" 
+                                 alt="Cafe design" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">Dubai</p>
+                            <h3 class="font-serif text-2xl text-stone-50">Cabi Restaurant</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-item reveal" data-category="resorts">
+                    <div class="group relative overflow-hidden cursor-pointer">
+                        <div class="aspect-[4/5] overflow-hidden bg-stone-200">
+                            <img src="https://kimi-web-img.moonshot.cn/img/images.template.net/0ad2cab14196f7fb02004e6d4ab1befcc70ec1ba.jpeg" 
+                                 alt="Resort" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </div>
+                        <div class="absolute inset-0 gallery-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <p class="text-stone-300 text-xs tracking-widest uppercase mb-1">Maldives</p>
+                            <h3 class="font-serif text-2xl text-stone-50">Isle Resort</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="py-24 md:py-32 bg-stone-900 text-stone-50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-16">
+                <div class="reveal">
+                    <p class="text-stone-400 text-sm tracking-[0.2em] uppercase mb-6">What We Offer</p>
+                    <h2 class="font-serif text-4xl md:text-5xl font-light leading-tight mb-12">Services tailored<br>to your vision</h2>
+                    <div class="space-y-8">
+                        <div class="border-t border-stone-800 pt-8 group">
+                            <h3 class="font-serif text-2xl mb-3 group-hover:text-stone-300 transition-colors">Architectural Photography</h3>
+                            <p class="text-stone-400 font-light leading-relaxed">Precise, technically masterful documentation of interiors and exteriors that showcases spatial design and materiality.</p>
+                        </div>
+                        <div class="border-t border-stone-800 pt-8 group">
+                            <h3 class="font-serif text-2xl mb-3 group-hover:text-stone-300 transition-colors">Lifestyle & Editorial</h3>
+                            <p class="text-stone-400 font-light leading-relaxed">Human-centered imagery that captures the experience of a space—dining, wellness, and moments of leisure.</p>
+                        </div>
+                        <div class="border-t border-stone-800 pt-8 group">
+                            <h3 class="font-serif text-2xl mb-3 group-hover:text-stone-300 transition-colors">Brand Content</h3>
+                            <p class="text-stone-400 font-light leading-relaxed">Social-first visual libraries and campaign imagery designed for digital marketing and brand storytelling.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal delay-200">
+                    <img src="https://kimi-web-img.moonshot.cn/img/mir-s3-cdn-cf.behance.net/3db14808b56e7282876767ebe79a9be413b2194a.jpg" 
+                         alt="Interior" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-stone-100">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center reveal">
+                <div>
+                    <p class="font-serif text-4xl md:text-5xl text-stone-900 mb-2">150+</p>
+                    <p class="text-xs tracking-widest uppercase text-stone-500">Properties Shot</p>
+                </div>
+                <div>
+                    <p class="font-serif text-4xl md:text-5xl text-stone-900 mb-2">12</p>
+                    <p class="text-xs tracking-widest uppercase text-stone-500">Countries</p>
+                </div>
+                <div>
+                    <p class="font-serif text-4xl md:text-5xl text-stone-900 mb-2">8</p>
+                    <p class="text-xs tracking-widest uppercase text-stone-500">Years Experience</p>
+                </div>
+                <div>
+                    <p class="font-serif text-4xl md:text-5xl text-stone-900 mb-2">100%</p>
+                    <p class="text-xs tracking-widest uppercase text-stone-500">Client Satisfaction</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-24 md:py-32 bg-warm-50">
+        <div class="max-w-3xl mx-auto px-6 lg:px-8 text-center reveal">
+            <p class="text-sm tracking-[0.2em] uppercase text-stone-500 mb-6">Let's Create Together</p>
+            <h2 class="font-serif text-4xl md:text-6xl font-light mb-8 text-stone-900">Ready to tell<br>your story?</h2>
+            <p class="text-stone-600 font-light text-lg mb-12 max-w-xl mx-auto">
+                Whether you're launching a new property or refreshing your brand imagery, we'd love to hear about your project.
+            </p>
+            <form class="space-y-6 text-left max-w-lg mx-auto" onsubmit="event.preventDefault(); alert('Thank you! We will be in touch within 24 hours.');">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs tracking-widest uppercase text-stone-500 mb-2">Name</label>
+                        <input type="text" class="w-full bg-transparent border-b border-stone-300 py-3 focus:border-stone-900 focus:outline-none transition-colors" placeholder="Your name">
+                    </div>
+                    <div>
+                        <label class="block text-xs tracking-widest uppercase text-stone-500 mb-2">Email</label>
+                        <input type="email" class="w-full bg-transparent border-b border-stone-300 py-3 focus:border-stone-900 focus:outline-none transition-colors" placeholder="your@email.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs tracking-widest uppercase text-stone-500 mb-2">Project Type</label>
+                    <select class="w-full bg-transparent border-b border-stone-300 py-3 focus:border-stone-900 focus:outline-none transition-colors">
+                        <option>Hotel</option>
+                        <option>Café / Restaurant</option>
+                        <option>Resort</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs tracking-widest uppercase text-stone-500 mb-2">Message</label>
+                    <textarea rows="4" class="w-full bg-transparent border-b border-stone-300 py-3 focus:border-stone-900 focus:outline-none transition-colors resize-none" placeholder="Tell us about your project..."></textarea>
+                </div>
+                <div class="text-center pt-6">
+                    <button type="submit" class="inline-flex items-center bg-stone-900 text-stone-50 px-12 py-4 text-sm tracking-widest uppercase hover:bg-stone-800 transition-colors">
+                        Send Inquiry
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <footer class="bg-stone-900 text-stone-400 py-16">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-12 mb-16">
+                <div>
+                    <h3 class="font-serif text-2xl text-stone-50 mb-4">LUMIÈRE</h3>
+                    <p class="font-light text-sm leading-relaxed">Hospitality photography studio specializing in hotels, cafés, and resorts worldwide.</p>
+                </div>
+                <div>
+                    <h4 class="text-xs tracking-widest uppercase text-stone-500 mb-4">Contact</h4>
+                    <p class="font-light text-sm mb-2">hello@lumiere-studio.com</p>
+                    <p class="font-light text-sm">+1 (555) 234-5678</p>
+                </div>
+                <div>
+                    <h4 class="text-xs tracking-widest uppercase text-stone-500 mb-4">Follow</h4>
+                    <div class="flex space-x-6">
+                        <a href="#" class="hover:text-stone-50 transition-colors text-sm">Instagram</a>
+                        <a href="#" class="hover:text-stone-50 transition-colors text-sm">Behance</a>
+                        <a href="#" class="hover:text-stone-50 transition-colors text-sm">LinkedIn</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-stone-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-xs tracking-wider"> 2026 LUMIÈRE STUDIO. ALL RIGHTS RESERVED.</p>
+                <p class="text-xs tracking-wider mt-4 md:mt-0">DESIGNED WITH INTENTION</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        window.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = `${e.clientX}px`;
+            cursorDot.style.top = `${e.clientY}px`;
+            cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 500, fill: "forwards" });
+        });
+        document.querySelectorAll('a, button, .gallery-item').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '50px';
+                cursorOutline.style.height = '50px';
+                cursorOutline.style.backgroundColor = 'rgba(28,25,23,0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '30px';
+                cursorOutline.style.height = '30px';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 100) {
+                navbar.classList.add('nav-blur', 'bg-stone-50/90', 'shadow-sm');
+                navbar.classList.remove('py-6');
+                navbar.classList.add('py-4');
+            } else {
+                navbar.classList.remove('nav-blur', 'bg-stone-50/90', 'shadow-sm', 'py-4');
+                navbar.classList.add('py-6');
+            }
+        });
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.remove('translate-x-full');
+        });
+        document.getElementById('close-menu').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.add('translate-x-full');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.add('translate-x-full');
+            });
+        });
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.reveal, .image-reveal').forEach(el => revealObserver.observe(el));
+
+        const heroImg = document.getElementById('hero-img');
+        window.addEventListener('scroll', () => {
+            heroImg.style.transform = `scale(1.1) translateY(${window.pageYOffset * 0.5}px)`;
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-stone-900', 'text-stone-50', 'border-stone-900');
+                    b.classList.add('border-stone-200');
+                });
+                btn.classList.remove('border-stone-200');
+                btn.classList.add('bg-stone-900', 'text-stone-50', 'border-stone-900');
+
+                const filter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.gallery-item').forEach(item => {
+                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                        item.style.display = 'block';
+                        setTimeout(() => { item.style.opacity = '1'; item.style.transform = 'scale(1)'; }, 50);
+                    } else {
+                        item.style.opacity = '0';
+                        item.style.transform = 'scale(0.9)';
+                        setTimeout(() => { item.style.display = 'none'; }, 300);
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>
